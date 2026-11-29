@@ -79,6 +79,16 @@ class _KonfirmasiPageState extends State<KonfirmasiPage> {
   // [PERBAIKAN] pilihan awal sama dengan gambar referensi
   String _selected = 'Dalam Pengiriman';
   final _catatanCtrl = TextEditingController();
+  @override
+void initState() {
+  super.initState();
+
+  final status = widget.statusLabel?.trim();
+
+  if (status != null && _statusList.contains(status)) {
+    _selected = status;
+  }
+}
 
   final _formKey = GlobalKey<FormState>();
   final _kurirCtrl = TextEditingController();

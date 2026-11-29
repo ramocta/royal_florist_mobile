@@ -49,6 +49,8 @@ class App extends StatelessWidget {
           case '/status-order':
             page = const StatusOrderPage();
             break;
+
+
           case '/konfirmasi':
             {
               final args =
@@ -60,9 +62,11 @@ class App extends StatelessWidget {
                 total: (args['total'] ?? 'Rp0').toString(),
                 statusLabel: args['status']?.toString(),
                 dikirim: args['dikirim'] == true,
+                idOrder: args['idOrder'],
               );
               break;
             }
+
           case '/ringkasan':
           case '/order-summary':
             page = const OrderSummaryPage();

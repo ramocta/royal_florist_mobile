@@ -51,9 +51,7 @@ class _BerandaPageState extends State<BerandaPage> {
 
     void bukaNotif() => tampilkanNotifikasiDialog(
       context,
-      pesanan: d.pesananBaru,
-      stokHabis: p.stokHabis,
-      stokMenipis: p.stokMenipis,
+      daftar: p.daftarNotif,
       onLihatPesanan: () => _ke('/status-order'),
       onLihatStok: () => _ke('/update-stok'),
     );

@@ -1,25 +1,57 @@
 import 'package:flutter/material.dart';
 
 import '../../core/shared/app_colors.dart';
-import '../../models/beranda_model.dart';
-import '../../models/produk_model.dart';
+import '../../models/notifikasi_model.dart';
 import '../stok/produk_foto.dart';
 import 'beranda_style.dart';
 
-const Color _merahStok = Color(0xFFB3261E);
-const Color _oranyeStok = Color(0xFFD97706);
+const Color _merah = Color(0xFFB3261E);
+const Color _oranye = Color(0xFFD97706);
 
-/// Pop up notifikasi beranda: pesanan baru + stok habis + stok menipis.
+/// Tampilan tiap jenis notifikasi: warna, ikon, judul bagian, tombol aksi.
+/// Dikumpulkan di satu tempat supaya mengubah tampilan cukup edit di sini.
+class _Gaya {
+  const _Gaya(this.judul, this.keterangan, this.aksi, this.warna, this.ikon);
+
+  final String judul;
+  final String keterangan;
+  final String aksi;
+  final Color warna;
+  final IconData ikon;
+}
+
+_Gaya _gayaDari(JenisNotif jenis) => switch (jenis) {
+  JenisNotif.pesananBaru => const _Gaya(
+    'Pesanan Baru',
+    'perlu dikonfirmasi',
+    'Lihat Pesanan',
+    BerandaStyle.rose,
+    Icons.shopping_bag_outlined,
+  ),
+  JenisNotif.stokHabis => const _Gaya(
+    'Stok Habis',
+    'perlu diperbarui',
+    'Update Stok',
+    _merah,
+    Icons.remove_circle_outline_rounded,
+  ),
+  JenisNotif.stokMenipis => const _Gaya(
+    'Stok Menipis',
+    'segera tambah stok',
+    'Update Stok',
+    _oranye,
+    Icons.warning_amber_rounded,
+  ),
+};
+
+/// Popup notifikasi beranda. Menerima satu list [daftar], lalu dikelompokkan
+/// per jenis di dalam popup.
 Future<void> tampilkanNotifikasiDialog(
   BuildContext context, {
-  required List<PesananBaruItem> pesanan,
-  required List<Produk> stokHabis,
-  required List<Produk> stokMenipis,
+  required List<NotifItem> daftar,
   required VoidCallback onLihatPesanan,
   required VoidCallback onLihatStok,
 }) {
-  final total = pesanan.length + stokHabis.length + stokMenipis.length;
-
   return showDialog(
     context: context,
     builder: (ctx) => Dialog(
@@ -27,6 +59,7 @@ Future<void> tampilkanNotifikasiDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
+        // Batasi tinggi popup supaya daftar panjang bisa di-scroll.
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(ctx).size.height * 0.75,
         ),
@@ -36,130 +69,29 @@ Future<void> tampilkanNotifikasiDialog(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: BerandaStyle.rose.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.notifications_active_rounded,
-                      color: BerandaStyle.rose,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Notifikasi',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                            color: AppColors.maroon,
-                          ),
-                        ),
-                        Text(
-                          total == 0
-                              ? 'Belum ada pemberitahuan'
-                              : '$total pemberitahuan',
-                          style: const TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 12,
-                            color: BerandaStyle.teksRedup,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              _Judul(total: daftar.length),
               const SizedBox(height: 4),
               Flexible(
-                child: total == 0
+                child: daftar.isEmpty
                     ? const _Kosong()
                     : ListView(
                         shrinkWrap: true,
                         padding: EdgeInsets.zero,
                         children: [
-                          if (pesanan.isNotEmpty)
+                          for (final jenis in JenisNotif.values)
                             _Bagian(
-                              judul: 'Pesanan Baru',
-                              keterangan: 'perlu dikonfirmasi',
-                              warna: BerandaStyle.rose,
-                              ikon: Icons.shopping_bag_outlined,
-                              aksi: 'Lihat Pesanan',
+                              jenis: jenis,
+                              item: daftar
+                                  .where((n) => n.jenis == jenis)
+                                  .toList(),
                               onAksi: () {
-                                Navigator.pop(ctx);
-                                onLihatPesanan();
+                                Navigator.pop(ctx); // tutup popup dulu
+                                if (jenis == JenisNotif.pesananBaru) {
+                                  onLihatPesanan();
+                                } else {
+                                  onLihatStok();
+                                }
                               },
-                              baris: [
-                                for (final o in pesanan)
-                                  _Baris(
-                                    awal: const Icon(
-                                      Icons.local_florist,
-                                      color: AppColors.maroon,
-                                    ),
-                                    judul: o.kode,
-                                    sub: o.pelanggan,
-                                  ),
-                              ],
-                            ),
-                          if (stokHabis.isNotEmpty)
-                            _Bagian(
-                              judul: 'Stok Habis',
-                              keterangan: 'perlu diperbarui',
-                              warna: _merahStok,
-                              ikon: Icons.remove_circle_outline_rounded,
-                              aksi: 'Update Stok',
-                              onAksi: () {
-                                Navigator.pop(ctx);
-                                onLihatStok();
-                              },
-                              baris: [
-                                for (final p in stokHabis)
-                                  _Baris(
-                                    awal: ProdukFoto(
-                                      url: p.fotoUrl,
-                                      lebar: 40,
-                                      radius: 10,
-                                    ),
-                                    judul: p.nama,
-                                    sub: p.pakaiStok
-                                        ? 'Stok habis'
-                                        : 'Tidak tersedia',
-                                    warnaSub: _merahStok,
-                                  ),
-                              ],
-                            ),
-                          if (stokMenipis.isNotEmpty)
-                            _Bagian(
-                              judul: 'Stok Menipis',
-                              keterangan: 'segera tambah stok',
-                              warna: _oranyeStok,
-                              ikon: Icons.warning_amber_rounded,
-                              aksi: 'Update Stok',
-                              onAksi: () {
-                                Navigator.pop(ctx);
-                                onLihatStok();
-                              },
-                              baris: [
-                                for (final p in stokMenipis)
-                                  _Baris(
-                                    awal: ProdukFoto(
-                                      url: p.fotoUrl,
-                                      lebar: 40,
-                                      radius: 10,
-                                    ),
-                                    judul: p.nama,
-                                    sub: 'Sisa ${p.stok}',
-                                    warnaSub: _oranyeStok,
-                                  ),
-                              ],
                             ),
                         ],
                       ),
@@ -182,6 +114,58 @@ Future<void> tampilkanNotifikasiDialog(
   );
 }
 
+/// Kepala popup: ikon lonceng + "Notifikasi" + jumlah pemberitahuan.
+class _Judul extends StatelessWidget {
+  const _Judul({required this.total});
+
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: BerandaStyle.rose.withValues(alpha: 0.12),
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.notifications_active_rounded,
+            color: BerandaStyle.rose,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Notifikasi',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  color: AppColors.maroon,
+                ),
+              ),
+              Text(
+                total == 0 ? 'Belum ada pemberitahuan' : '$total pemberitahuan',
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 12,
+                  color: BerandaStyle.teksRedup,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tampilan saat tidak ada notifikasi sama sekali.
 class _Kosong extends StatelessWidget {
   const _Kosong();
 
@@ -204,27 +188,25 @@ class _Kosong extends StatelessWidget {
   }
 }
 
+/// Satu kelompok (mis. "Stok Habis (2)") beserta baris-barisnya.
 class _Bagian extends StatelessWidget {
   const _Bagian({
-    required this.judul,
-    required this.keterangan,
-    required this.warna,
-    required this.ikon,
-    required this.aksi,
+    required this.jenis,
+    required this.item,
     required this.onAksi,
-    required this.baris,
   });
 
-  final String judul;
-  final String keterangan;
-  final Color warna;
-  final IconData ikon;
-  final String aksi;
+  final JenisNotif jenis;
+  final List<NotifItem> item;
   final VoidCallback onAksi;
-  final List<_Baris> baris;
 
   @override
   Widget build(BuildContext context) {
+    // Kelompok kosong tidak ditampilkan sama sekali.
+    if (item.isEmpty) return const SizedBox.shrink();
+
+    final g = _gayaDari(jenis);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -234,10 +216,10 @@ class _Bagian extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: warna.withValues(alpha: 0.12),
+                color: g.warna.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(ikon, size: 16, color: warna),
+              child: Icon(g.ikon, size: 16, color: g.warna),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -245,14 +227,14 @@ class _Bagian extends StatelessWidget {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: '$judul (${baris.length})',
+                      text: '${g.judul} (${item.length})',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: warna,
+                        color: g.warna,
                       ),
                     ),
                     TextSpan(
-                      text: '  $keterangan',
+                      text: '  ${g.keterangan}',
                       style: const TextStyle(
                         fontSize: 11,
                         color: BerandaStyle.teksRedup,
@@ -265,14 +247,14 @@ class _Bagian extends StatelessWidget {
             ),
             TextButton(
               style: TextButton.styleFrom(
-                foregroundColor: warna,
+                foregroundColor: g.warna,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 minimumSize: const Size(0, 32),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               onPressed: onAksi,
               child: Text(
-                aksi,
+                g.aksi,
                 style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 12,
@@ -282,9 +264,15 @@ class _Bagian extends StatelessWidget {
             ),
           ],
         ),
-        for (var i = 0; i < baris.length; i++) ...[
+        for (var i = 0; i < item.length; i++) ...[
           if (i > 0) const Divider(height: 1),
-          baris[i],
+          _Baris(
+            data: item[i],
+            // Pesanan: keterangan abu-abu. Stok: keterangan berwarna.
+            warnaKeterangan: jenis == JenisNotif.pesananBaru
+                ? BerandaStyle.teksRedup
+                : g.warna,
+          ),
         ],
         const SizedBox(height: 4),
       ],
@@ -292,21 +280,19 @@ class _Bagian extends StatelessWidget {
   }
 }
 
+/// Satu baris notifikasi: [foto/ikon] judul + keterangan.
 class _Baris extends StatelessWidget {
-  const _Baris({
-    required this.awal,
-    required this.judul,
-    required this.sub,
-    this.warnaSub = BerandaStyle.teksRedup,
-  });
+  const _Baris({required this.data, required this.warnaKeterangan});
 
-  final Widget awal;
-  final String judul;
-  final String sub;
-  final Color warnaSub;
+  final NotifItem data;
+  final Color warnaKeterangan;
 
   @override
   Widget build(BuildContext context) {
+    final Widget awal = data.jenis == JenisNotif.pesananBaru
+        ? const Icon(Icons.local_florist, color: AppColors.maroon)
+        : ProdukFoto(url: data.fotoUrl, lebar: 40, radius: 10);
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -318,7 +304,7 @@ class _Baris extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  judul,
+                  data.judul,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -328,13 +314,13 @@ class _Baris extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  sub,
+                  data.keterangan,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
-                    color: warnaSub,
+                    color: warnaKeterangan,
                   ),
                 ),
               ],

@@ -12,7 +12,7 @@ import '../../pages/pesanan/pesanan_berhasil_page.dart';
 const Color _bgPink = Color(0xFFFDE3EB); // latar halaman (solid)
 const Color _berry = Color(0xFFB3174D); // aksen utama (judul, ikon, border)
 const Color _berryTua = Color(0xFF7B1038); // nomor invoice
-const Color _tombol = Color(0xFFBF2D59); // tombol Simpan (solid)
+const Color _tombol = Color(0xFF7D0A0F); // tombol Simpan (solid)
 const Color _pinkSoft = Color(0xFFFAD3E1); // badge & lingkaran +
 const Color _pinkAktif = Color(0xFFFDD8E4); // kartu status terpilih
 const Color _putih = Color(0xFFFFFFFF);

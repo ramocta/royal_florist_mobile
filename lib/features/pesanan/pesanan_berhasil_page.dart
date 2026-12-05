@@ -46,7 +46,7 @@ class PesananBerhasilPage extends StatelessWidget {
                     width: 100,
                     height: 100,
                     decoration: const BoxDecoration(
-                      color: AppColors.maroon,
+                      color: Color(0xFF168240),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(

@@ -1,4 +1,7 @@
+﻿import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/shared/app_colors.dart';
 
@@ -34,6 +37,7 @@ class BottomNavBar extends StatelessWidget {
 
   void _pilih(BuildContext context, int i) {
     if (i == currentIndex) return;
+    HapticFeedback.selectionClick();
     if (onTap != null) {
       onTap!(i);
     } else {
@@ -43,33 +47,48 @@ class BottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.maroon.withValues(alpha: 0.10),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.maroon.withValues(alpha: 0.16),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 66,
-          child: Row(
-            children: [
-              for (int i = 0; i < _items.length; i++)
-                Expanded(
-                  child: _Menu(
-                    item: _items[i],
-                    aktif: i == currentIndex,
-                    onTap: () => _pilih(context, i),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(32),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+              child: Container(
+                height: 60,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(32),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.7),
                   ),
                 ),
-            ],
+                child: Row(
+                  children: [
+                    for (int i = 0; i < _items.length; i++)
+                      Expanded(
+                        child: _Menu(
+                          item: _items[i],
+                          aktif: i == currentIndex,
+                          onTap: () => _pilih(context, i),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -86,49 +105,36 @@ class _Menu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final warna = aktif ? AppColors.maroon : Colors.black54;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+    return Semantics(
+      button: true,
+      selected: aktif,
+      label: item.label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 52,
-              height: 30,
-              decoration: BoxDecoration(
-                color: aktif
-                    ? AppColors.maroon.withValues(alpha: 0.12)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(15),
-              ),
+        child: Center(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: aktif
+                  ? AppColors.maroon.withValues(alpha: 0.10)
+                  : Colors.transparent,
+            ),
+            child: AnimatedScale(
+              scale: aktif ? 1.08 : 1,
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutBack,
               child: Icon(
                 aktif ? item.ikonAktif : item.ikon,
-                size: 24,
-                color: warna,
+                size: 26,
+                color: aktif ? AppColors.maroon : Colors.black54,
               ),
             ),
-            const SizedBox(height: 3),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  item.label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 11,
-                    fontWeight: aktif ? FontWeight.w600 : FontWeight.w500,
-                    color: warna,
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

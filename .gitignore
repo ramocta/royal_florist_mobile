@@ -48,3 +48,8 @@ android/key.properties
 *.jks
 *.keystore
 .env
+
+android/key.properties
+*.jks
+*.keystore
+.env

@@ -31,13 +31,16 @@ class _StatusOrderPageState extends State<StatusOrderPage> {
   String? _error;
   String _filter = 'Semua';
 
+  // Kategori: Diproses, Dalam Pengiriman, Siap Diambil, Selesai, Dibatalkan
+  // (+ Menunggu Konfirmasi sebagai status awal pesanan baru).
   final List<String> _filters = [
     'Semua',
     'Menunggu Konfirmasi',
     'Diproses',
+    'Dalam Pengiriman',
+    'Siap Diambil',
     'Selesai',
     'Dibatalkan',
-    'Siap Diambil',
   ];
 
   @override

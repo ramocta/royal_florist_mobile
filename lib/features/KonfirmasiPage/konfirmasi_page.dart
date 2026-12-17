@@ -48,7 +48,7 @@ class KonfirmasiPage extends StatefulWidget {
   final String total;
   final dynamic idOrder; // dipakai halaman sukses untuk membuka struk
   final String? statusLabel; // badge kanan atas, null = disembunyikan
-  final bool dikirim; // true: opsi ke-3 "Dalam Pengiriman"
+  final bool dikirim; // true: dikirim kurir, false: ambil di toko
   final Future<void> Function(KonfirmasiData data)? onSimpan;
 
   const KonfirmasiPage({
@@ -68,27 +68,30 @@ class KonfirmasiPage extends StatefulWidget {
 }
 
 class _KonfirmasiPageState extends State<KonfirmasiPage> {
+  // Opsi ke-2 menyesuaikan jenis pesanan:
+  //   Dikirim       -> Dalam Pengiriman
+  //   Ambil di toko -> Siap Diambil
   List<String> get _statusList => [
-        'Dikonfirmasi',
         'Diproses',
-        'Dalam Pengiriman', // [PERBAIKAN] selalu "Dalam Pengiriman"
+        widget.dikirim ? 'Dalam Pengiriman' : 'Siap Diambil',
         'Selesai',
         'Dibatalkan',
       ];
 
-  // [PERBAIKAN] pilihan awal sama dengan gambar referensi
-  String _selected = 'Dalam Pengiriman';
+  // Pilihan awal: tahap berikutnya setelah "Menunggu Konfirmasi".
+  String _selected = 'Diproses';
   final _catatanCtrl = TextEditingController();
+
   @override
-void initState() {
-  super.initState();
+  void initState() {
+    super.initState();
 
-  final status = widget.statusLabel?.trim();
+    final status = widget.statusLabel?.trim();
 
-  if (status != null && _statusList.contains(status)) {
-    _selected = status;
+    if (status != null && _statusList.contains(status)) {
+      _selected = status;
+    }
   }
-}
 
   final _formKey = GlobalKey<FormState>();
   final _kurirCtrl = TextEditingController();
@@ -96,7 +99,6 @@ void initState() {
   final _estimasiCtrl = TextEditingController();
   Uint8List? _foto;
 
-  // [PERBAIKAN] tidak lagi bergantung pada widget.dikirim
   bool get _perluKurir => _selected == 'Dalam Pengiriman';
 
   @override
@@ -160,7 +162,6 @@ void initState() {
     return Scaffold(
       backgroundColor: _bgPink,
       body: Container(
-        // [WARNA] Latar pink solid, tanpa gradasi.
         color: _bgPink,
         child: SafeArea(
           child: Column(
@@ -188,8 +189,9 @@ void initState() {
                           Padding(
                             padding: const EdgeInsets.only(left: 2),
                             child: Text(
-                              'Pilihan ke-3: Dikirim -> Dalam Pengiriman, '
-                              'Ambil di Toko -> Siap Diambil',
+                              widget.dikirim
+                                  ? 'Pesanan ini dikirim kurir.'
+                                  : 'Pesanan ini diambil di toko.',
                               style: _t(10, FontWeight.w400,
                                   BerandaStyle.teksRedup),
                             ),
@@ -234,7 +236,6 @@ void initState() {
   }
 
   // ───────────────────────── Header ─────────────────────────
-  // Sama seperti _appBar di Detail Pesanan.
   Widget _appBar(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
@@ -263,7 +264,6 @@ void initState() {
   }
 
   // ───────────────────────── Kartu invoice ─────────────────────────
-  // Di desain referensi: tanpa kotak putih, hanya garis pemisah di bawah.
   Widget _kartuInvoice() {
     return Container(
       width: double.infinity,
@@ -299,7 +299,8 @@ void initState() {
                 color: _pinkSoft,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Text('Dikirim',
+              // Badge mengikuti status pesanan saat ini.
+              child: Text(widget.statusLabel!,
                   style: _t(11, FontWeight.w700, _berry)),
             ),
           ],
@@ -365,8 +366,6 @@ void initState() {
   }
 
   // ───────────────────────── Kartu info kurir ─────────────────────────
-  // Di desain referensi: tanpa kotak pembungkus, input putih langsung
-  // di atas latar pink.
   Widget _kartuKurir() {
     return Container(
       width: double.infinity,
@@ -441,7 +440,6 @@ void initState() {
   }
 
   // ───────────────────────── Upload foto ─────────────────────────
-  // Di desain referensi: kotak putih dengan garis putus-putus berry.
   Widget _uploadFoto() {
     return InkWell(
       borderRadius: BorderRadius.circular(14),
@@ -514,7 +512,6 @@ void initState() {
   }
 
   // ───────────────────────── Tombol ─────────────────────────
-  // Sama seperti _tombol di Detail Pesanan.
   Widget _tombolSimpan() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
@@ -522,7 +519,7 @@ void initState() {
         width: double.infinity,
         height: 56,
         decoration: BoxDecoration(
-          color: _tombol, // solid, tanpa gradasi
+          color: _tombol,
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
@@ -550,7 +547,6 @@ void initState() {
   // ───────────────────────── Util ─────────────────────────
   Widget _judul(String t) => Text(t, style: _t(14.5, FontWeight.w700, _berry));
 
-  // Ikon profil tanpa kotak latar, seperti di desain referensi.
   Widget _ikonKotak(IconData icon, {double ukuran = 40}) {
     return SizedBox(
       width: ukuran,

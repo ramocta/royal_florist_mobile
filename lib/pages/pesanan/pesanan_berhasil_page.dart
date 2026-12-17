@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../../core/shared/app_colors.dart';
 import 'struk_loader_page.dart';
 
@@ -15,8 +15,25 @@ class PesananBerhasilPage extends StatelessWidget {
     this.invoice = 'INV-20261004-001',
     this.nama = 'Siti Maisyaroh',
     this.total = 'Rp75.000',
-    this.status = 'Dikonfirmasi',
+    this.status = 'Diproses',
   });
+
+  String get _judul {
+    switch (status) {
+      case 'Diproses':
+        return 'Pesanan berhasil\ndiproses!';
+      case 'Dalam Pengiriman':
+        return 'Pesanan sedang\ndalam pengiriman!';
+      case 'Siap Diambil':
+        return 'Pesanan siap\ndiambil!';
+      case 'Selesai':
+        return 'Pesanan telah\nselesai!';
+      case 'Dibatalkan':
+        return 'Pesanan berhasil\ndibatalkan!';
+      default:
+        return 'Status pesanan\nberhasil diperbarui!';
+    }
+  }
 
   void _bukaStruk(BuildContext context) {
     if (idOrder == null) {
@@ -78,7 +95,7 @@ class PesananBerhasilPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 28),
                   Text(
-                    'Pesanan berhasil\n${status.toLowerCase()}!',
+                    _judul,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: AppColors.maroon,

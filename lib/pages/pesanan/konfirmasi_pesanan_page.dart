@@ -27,7 +27,6 @@ class KonfirmasiPesananPage extends StatefulWidget {
 
 class _KonfirmasiPesananPageState extends State<KonfirmasiPesananPage> {
   static const _statusList = [
-    'Dikonfirmasi',
     'Diproses',
     'Siap Diambil',
     'Selesai',
@@ -36,7 +35,6 @@ class _KonfirmasiPesananPageState extends State<KonfirmasiPesananPage> {
 
   // label di layar -> nilai yang dikirim ke backend
   static const _nilaiApi = {
-    'Dikonfirmasi': 'dikonfirmasi',
     'Diproses': 'diproses',
     'Siap Diambil': 'siap_diambil',
     'Selesai': 'selesai',
@@ -53,7 +51,7 @@ class _KonfirmasiPesananPageState extends State<KonfirmasiPesananPage> {
     super.initState();
     _selected = _statusList.contains(widget.statusSaatIni)
         ? widget.statusSaatIni
-        : 'Dikonfirmasi';
+        : 'Diproses';
   }
 
   @override

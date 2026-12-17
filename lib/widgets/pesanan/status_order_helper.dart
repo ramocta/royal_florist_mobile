@@ -4,68 +4,64 @@ import 'package:flutter/material.dart';
 class StatusOrderHelper {
   StatusOrderHelper._();
 
-  
-static String status(dynamic value) {
-  final status = (value ?? '').toString().toLowerCase().trim();
+  // Kategori: Diproses, Dalam Pengiriman, Siap Diambil, Selesai, Dibatalkan
+  // (+ status awal Menunggu Konfirmasi / Menunggu Pembayaran).
+  static String status(dynamic value) {
+    final status = (value ?? '').toString().toLowerCase().trim();
 
-  switch (status) {
-    case 'menunggu_pembayaran':
-      return 'Menunggu Pembayaran';
+    switch (status) {
+      case 'menunggu_pembayaran':
+        return 'Menunggu Pembayaran';
 
-    case 'menunggu_dikonfirmasi':
-    case 'menunggu_konfirmasi':
-      return 'Menunggu Konfirmasi';
+      case 'menunggu_dikonfirmasi':
+      case 'menunggu_konfirmasi':
+        return 'Menunggu Konfirmasi';
 
-    case 'dikonfirmasi':
-      return 'Dikonfirmasi';
+      // Status lama "Dikonfirmasi" dipetakan ke Diproses.
+      case 'dikonfirmasi':
+      case 'diproses':
+        return 'Diproses';
 
-    case 'diproses':
-      return 'Diproses';
+      case 'dalam_pengiriman':
+        return 'Dalam Pengiriman';
 
-    case 'dalam_pengiriman':
-      return 'Dalam Pengiriman';
+      case 'siap_diambil':
+        return 'Siap Diambil';
 
-    case 'siap_diambil':
-      return 'Siap Diambil';
+      case 'selesai':
+        return 'Selesai';
 
-    case 'selesai':
-      return 'Selesai';
+      case 'dibatalkan':
+        return 'Dibatalkan';
 
-    case 'dibatalkan':
-      return 'Dibatalkan';
-
-    default:
-      return value?.toString() ?? 'Belum diketahui';
+      default:
+        return value?.toString() ?? 'Belum diketahui';
+    }
   }
-}
 
-static MaterialColor statusColor(String status) {
-  switch (status) {
-    case 'Menunggu Pembayaran':
-    case 'Menunggu Konfirmasi':
-      return Colors.orange;
+  static MaterialColor statusColor(String status) {
+    switch (status) {
+      case 'Menunggu Pembayaran':
+      case 'Menunggu Konfirmasi':
+        return Colors.orange;
 
-    case 'Dikonfirmasi':
-      return Colors.teal;
+      case 'Diproses':
+      case 'Dalam Pengiriman':
+        return Colors.blue;
 
-    case 'Diproses':
-    case 'Dalam Pengiriman':
-      return Colors.blue;
+      case 'Siap Diambil':
+        return Colors.purple;
 
-    case 'Siap Diambil':
-      return Colors.purple;
+      case 'Selesai':
+        return Colors.green;
 
-    case 'Selesai':
-      return Colors.green;
+      case 'Dibatalkan':
+        return Colors.red;
 
-    case 'Dibatalkan':
-      return Colors.red;
-
-    default:
-      return Colors.grey;
+      default:
+        return Colors.grey;
+    }
   }
-}
-
 
   /// Mencari nilai total: coba nama field umum dulu, lalu field apa pun
   /// yang namanya mengandung "total" / "harga" / "bayar".

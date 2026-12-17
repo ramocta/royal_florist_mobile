@@ -111,8 +111,8 @@ class _DetailPesananPageState extends State<DetailPesananPage> {
       case 'menunggu_dikonfirmasi':
       case 'menunggu_konfirmasi':
         return 'Menunggu Konfirmasi';
+      // Status "Dikonfirmasi" sudah dihapus. Data lama dipetakan ke Diproses.
       case 'dikonfirmasi':
-        return 'Dikonfirmasi';
       case 'diproses':
         return 'Diproses';
       case 'dalam_pengiriman':
@@ -151,26 +151,23 @@ class _DetailPesananPageState extends State<DetailPesananPage> {
     return list.whereType<Map>().map((m) {
       debugPrint('DATA PRODUK MOBILE: $m');
       final nama =
-    (m['nama_produk'] ?? m['nama'] ?? m['produk']?['nama'] ?? '-').toString();
+          (m['nama_produk'] ?? m['nama'] ?? m['produk']?['nama'] ?? '-')
+              .toString();
+      final qty = _angkaOrNull(m, ['jumlah', 'qty', 'kuantitas']) ?? 0;
+      final harga =
+          _angkaOrNull(m, ['harga', 'harga_satuan', 'harga_produk']) ?? 0;
+      final satuan = (m['satuan'] ?? '').toString();
+      final idProduk = _angkaOrNull(m, ['id_product', 'id_produk', 'id']);
+      final foto = m['foto_produk']?.toString();
 
-final qty = _angkaOrNull(m, ['jumlah', 'qty', 'kuantitas']) ?? 0;
-
-final harga = _angkaOrNull(m, ['harga', 'harga_satuan', 'harga_produk']) ?? 0;
-
-final satuan = (m['satuan'] ?? '').toString();
-
-final idProduk = _angkaOrNull(m, ['id_product', 'id_produk', 'id']);
-
-final foto = m['foto_produk']?.toString();
-
-return DetailProdukItem(
-  nama,
-  qty,
-  satuan,
-  harga,
-  idProduk: idProduk,
-  foto: foto,
-);
+      return DetailProdukItem(
+        nama,
+        qty,
+        satuan,
+        harga,
+        idProduk: idProduk,
+        foto: foto,
+      );
     }).toList();
   }
 
@@ -211,7 +208,7 @@ return DetailProdukItem(
   }
 
   /// Membuka halaman konfirmasi, lalu memuat ulang detail setelah kembali
-  /// supaya status terbaru (mis. sudah dikonfirmasi) langsung terlihat.
+  /// supaya status terbaru langsung terlihat.
   Future<void> _bukaKonfirmasi() async {
     final produk = _daftarProduk();
     final total = _angkaOrNull(_data, ['total_harga', 'total']) ??
@@ -394,8 +391,6 @@ class DetailPesananView extends StatelessWidget {
       case 'Menunggu Konfirmasi':
       case 'Menunggu Pembayaran':
         return 'Konfirmasi Pesanan';
-      case 'Dikonfirmasi':
-        return 'Mulai Proses Pesanan';
       case 'Diproses':
         return dikirim ? 'Kirim Pesanan' : 'Tandai Siap Diambil';
       case 'Dalam Pengiriman':
@@ -408,7 +403,6 @@ class DetailPesananView extends StatelessWidget {
 
   /// Langkah progres sesuai jenis pesanan.
   List<String> get _langkah => [
-        'Dikonfirmasi',
         'Diproses',
         dikirim ? 'Dikirim' : 'Siap Diambil',
         'Selesai',
@@ -417,15 +411,13 @@ class DetailPesananView extends StatelessWidget {
   /// Indeks langkah terakhir yang sudah tercapai (-1 = belum ada).
   int get _tercapai {
     switch (status) {
-      case 'Dikonfirmasi':
-        return 0;
       case 'Diproses':
-        return 1;
+        return 0;
       case 'Dalam Pengiriman':
       case 'Siap Diambil':
-        return 2;
+        return 1;
       case 'Selesai':
-        return 3;
+        return 2;
       default:
         return -1;
     }
@@ -437,7 +429,6 @@ class DetailPesananView extends StatelessWidget {
         return (const Color(0xFFFFF1D6), const Color(0xFFB7791F));
       case 'Menunggu Konfirmasi':
         return (const Color(0xFFFCE4EA), const Color(0xFFD9446F));
-      case 'Dikonfirmasi':
       case 'Diproses':
         return (const Color(0xFFFDE8D8), const Color(0xFFC2410C));
       case 'Dalam Pengiriman':
@@ -863,32 +854,32 @@ class DetailPesananView extends StatelessWidget {
                 child: Row(
                   children: [
                     ClipRRect(
-  borderRadius: BorderRadius.circular(14),
-  child: SizedBox(
-    width: 44,
-    height: 44,
-    child: (produk[i].idProduk != null &&
-            produk[i].foto != null &&
-            produk[i].foto!.isNotEmpty)
-        ? Image.network(
-            ApiConfig.fotoUrl(
-              produk[i].idProduk!,
-              produk[i].foto,
-            )!,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              return _ikonKotak(
-                Icons.local_florist_rounded,
-                ukuran: 44,
-              );
-            },
-          )
-        : _ikonKotak(
-            Icons.local_florist_rounded,
-            ukuran: 44,
-          ),
-  ),
-),
+                      borderRadius: BorderRadius.circular(14),
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: (produk[i].idProduk != null &&
+                                produk[i].foto != null &&
+                                produk[i].foto!.isNotEmpty)
+                            ? Image.network(
+                                ApiConfig.fotoUrl(
+                                  produk[i].idProduk!,
+                                  produk[i].foto,
+                                )!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return _ikonKotak(
+                                    Icons.local_florist_rounded,
+                                    ukuran: 44,
+                                  );
+                                },
+                              )
+                            : _ikonKotak(
+                                Icons.local_florist_rounded,
+                                ukuran: 44,
+                              ),
+                      ),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
